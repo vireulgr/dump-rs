@@ -86,21 +86,33 @@ use std::collections::HashMap;
         })
     }
 
-/*
-    pub fn make_parser_negate<'a, T: 'a>(parser: Parser<'a, T>, stride: usize) -> Parser<'a, String> {
-        Box::new(move |text: &str| {
-            let tmp_res = parser(text);
-            match tmp_res {
-                None => Some((String::from_iter(text.chars().take(stride)), String::from_iter(text.chars().skip(stride)))),
-                Some((_, _)) => None
-            }
-        })
+    pub fn make_parser_floating_point_number<'a>() -> Parser<'a, String> {
+        make_parser_sequence(
+            vec![
+                make_parser_optional(make_parser_substring("-"), "".to_string()),
+                make_parser_span_of(&natural_number_predicate),
+                make_parser_optional(
+                    make_parser_sequence(
+                        vec![
+                            make_parser_substring("."),
+                            make_parser_span_of(&natural_number_predicate)
+                        ]
+                    ),
+                    "".to_string()
+                )
+            ]
+        )
     }
-*/
 
-    pub fn make_parser_parenthesis<'a, T: 'a, U: 'a>(open_bracket_parser:  Parser<'a, U>, content_parser: Parser<'a, T>, close_bracket_parser: Parser<'a, U>) -> Parser<'a, T> {
+    // { ... } or ( ... ) etc
+    pub fn make_parser_parenthesis<'a, T: 'a, U: 'a>(
+        open_bracket_parser:  Parser<'a, U>,
+        content_parser: Parser<'a, T>,
+        close_bracket_parser: Parser<'a, U>) 
+    -> Parser<'a, T>
+    {
         Box::new(move |text: &str| {
-            println!("parenthesis parser input '{text}'");
+            //println!("parenthesis parser input '{text}'");
             let Some((_, rest)) = open_bracket_parser(text) else {
                 eprintln!("open bracket parse failed");
                 return None;
@@ -124,7 +136,7 @@ use std::collections::HashMap;
     #[allow(unused)]
     pub fn make_parser_sequence<'a, T: 'a>(parsers: Vec<Parser<'a, T>>) -> Parser<'a, Vec<T>> {
         Box::new(move |text: &str| {
-            println!("sequence parser input '{text}'");
+            //println!("sequence parser input '{text}'");
             let mut results: Vec<T> = Vec::new();
             let mut temp = String::from(text);
             for parser in &parsers {
@@ -278,7 +290,7 @@ use std::collections::HashMap;
         );
 
         let transform = Box::new(|obj: Vec<String>| -> String {
-            println!("trnfrm v<s> {:?}", obj);
+            //println!("trnfrm v<s> {:?}", obj);
             //obj.into_iter().fold(String::new(), |mut acc, part| { acc.push_str(&part); return acc; } )
             obj.into_iter().nth(1).unwrap().into()
         }
@@ -682,6 +694,27 @@ mod test {
 
         let result = parser("null, 123, 3213, null, 0");
         assert_eq!(result, Some((vec!["null".to_string(), "123".to_string(), "3213".to_string(), "null".to_string(), "0".to_string()], String::from(""))));
+    }
 
+    // #[test]
+    // pub fn floating_point_number_parser_works() {
+    // }
+
+    #[test]
+    pub fn json_object_parser_works() {
+        let parser = make_parser_json_object();
+
+        let test_string = "";
+        assert_eq!(parser(test_string), None);
+        let test_string = "{}";
+        assert_eq!(parser(test_string), Some((HashMap::new(), "".to_string())));
+        let test_string = "{\"wasya\": true, \"petya\" : null, \"kostya\": 123142, \"foo\": \"bar\"}";
+        let inner = HashMap::from([
+            ("foo".to_string(), "bar".to_string()),
+            ("petya".to_string(), "null".to_string()),
+            ("kostya".to_string(), "123142".to_string()),
+            ("wasya".to_string(), "true".to_string())
+        ]);
+        assert_eq!(parser(test_string), Some((inner, "".to_string())));
     }
 }

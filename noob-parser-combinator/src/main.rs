@@ -12,22 +12,16 @@ use parser_combinator::*;
 // }
 
 fn main() {
-    let parser = make_parser_json_object();
-
-    let result = parser("");
-    match result {
-        None => println!("none"),
-        Some((parsed, rest)) => println!("parsed {:?}, rest {}", parsed, rest),
-    }
-    let result = parser("{}");
-    match result {
-        None => println!("none"),
-        Some((parsed, rest)) => println!("parsed {:?}, rest {}", parsed, rest),
-    }
-    let result = parser("{\"wasya\": true, \"petya\" : null, \"kostya\": 123142, \"foo\": \"bar\"}");
-    match result {
-        None => println!("none"),
-        Some((parsed, rest)) => println!("parsed {:?}, rest {}", parsed, rest),
-    }
+    let p = make_parser_floating_point_number();
+    let result = p("");
+    println!("{:?}", result);
+    let result = p("a");
+    println!("{:?}", result);
+    let result = p("0");
+    println!("{:?}", result);
+    let result = p("-0");
+    println!("{:?}", result);
+    let result = p("-0034");
+    println!("{:?}", result);
 }
 
