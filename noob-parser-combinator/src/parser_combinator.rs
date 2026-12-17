@@ -719,9 +719,24 @@ mod test {
         assert_eq!(result, Some((vec!["null".to_string(), "123".to_string(), "3213".to_string(), "null".to_string(), "0".to_string()], String::from(""))));
     }
 
-    // #[test]
-    // pub fn floating_point_number_parser_works() {
-    // }
+    #[test]
+    pub fn floating_point_number_parser_works() {
+        let p = make_parser_floating_point_number();
+        let result = p("");
+        assert_eq!(result, None);
+        let result = p("a");
+        assert_eq!(result, None);
+        let result = p("0");
+        assert_eq!(result, Some(("0".to_string(), "".to_string())));
+        let result = p("-0");
+        assert_eq!(result, Some(("-0".to_string(), "".to_string())));
+        let result = p("-0034");
+        assert_eq!(result, Some(("-0".to_string(), "034".to_string())));
+        let result = p("-3.4");
+        assert_eq!(result, Some(("-3.4".to_string(), "".to_string())));
+        let result = p("0.3.4");
+        assert_eq!(result, Some(("0.3".to_string(), ".4".to_string())));
+    }
 
     #[test]
     pub fn json_object_parser_works() {
