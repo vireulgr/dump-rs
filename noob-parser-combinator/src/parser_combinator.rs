@@ -5,6 +5,12 @@ use std::collections::HashMap;
     pub type Parser<'a, T> = Box<dyn Fn(&str) -> ParserResult<T> + 'a>;
 
     #[allow(unused)]
+    pub fn strict_natural_number_predicate(c: &char) -> bool {
+        //println!("nat num pred char {}", c);
+        ['1', '2', '3', '4', '5', '6', '7', '8', '9'].binary_search(c).is_ok()
+    }
+
+    #[allow(unused)]
     pub fn natural_number_predicate(c: &char) -> bool {
         //println!("nat num pred char {}", c);
         ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'].binary_search(c).is_ok()
@@ -86,25 +92,41 @@ use std::collections::HashMap;
         })
     }
 
+    fn join_vector_of_strings(data: Vec<String>) -> String {
+        data.join("")
+    }
+
     pub fn make_parser_floating_point_number<'a>() -> Parser<'a, String> {
-        make_parser_sequence(
-            vec![
-                make_parser_optional(make_parser_substring("-"), "".to_string()),
-                make_parser_span_of(&natural_number_predicate),
-                make_parser_optional(
-                    make_parser_sequence(
+        make_parser_map(
+            Box::new(join_vector_of_strings),
+            make_parser_sequence(
+                vec![
+                    make_parser_optional(make_parser_substring("-"), "".to_string()),
+                    make_parser_one_of(
                         vec![
-                            make_parser_substring("."),
-                            make_parser_span_of(&natural_number_predicate)
+                            make_parser_substring("0"),
+                            make_parser_span_of_range(&strict_natural_number_predicate, 1, 20),
                         ]
                     ),
-                    "".to_string()
-                )
-            ]
+                    make_parser_optional(
+                        make_parser_map(
+                            Box::new(join_vector_of_strings),
+                            make_parser_sequence(
+                                vec![
+                                    make_parser_substring("."),
+                                    make_parser_span_of_range(&natural_number_predicate, 1, 20)
+                                ]
+                            )
+                        ),
+                        "".to_string()
+                    )
+                ]
+            )
         )
     }
 
     // { ... } or ( ... ) etc
+    #[allow(unused)]
     pub fn make_parser_parenthesis<'a, T: 'a, U: 'a>(
         open_bracket_parser:  Parser<'a, U>,
         content_parser: Parser<'a, T>,
@@ -298,6 +320,7 @@ use std::collections::HashMap;
         make_parser_map(transform, parser)
     }
 
+    #[allow(unused)]
     pub fn make_parser_json_object<'a>() -> Parser<'a, HashMap<String, String>> {
         let value_parser = make_parser_one_of(
                 vec![

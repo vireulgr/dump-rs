@@ -14,14 +14,18 @@ use parser_combinator::*;
 fn main() {
     let p = make_parser_floating_point_number();
     let result = p("");
-    println!("{:?}", result);
+    println!("input: {}, {:?}", "", result);
     let result = p("a");
-    println!("{:?}", result);
+    println!("input: a, {:?}", result);
     let result = p("0");
-    println!("{:?}", result);
+    println!("input: 0, {:?}", result);
     let result = p("-0");
-    println!("{:?}", result);
+    println!("input -0, {:?}", result);
     let result = p("-0034");
-    println!("{:?}", result);
+    println!("input -0034, {:?}", result);
+    let result = p("-3.4");
+    println!("input -3.4 {:?}", result);
+    let result = p("0.3.4");
+    println!("input 0.3.4 {:?}", result);
 }
 
