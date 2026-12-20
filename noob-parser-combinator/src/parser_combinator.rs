@@ -324,12 +324,12 @@ use std::collections::HashMap;
     pub fn make_parser_json_object<'a>() -> Parser<'a, HashMap<String, String>> {
         let value_parser = make_parser_one_of(
                 vec![
-                    make_parser_quoted_string(),
-                    make_parser_span_of_range(&natural_number_predicate, 1, 10),
-                    make_parser_substring("true"),
-                    make_parser_substring("false"),
-                    make_parser_substring("null"),
-                    // TODO parser for floating point number
+                    make_parser_quoted_string(), // string
+                    make_parser_floating_point_number(), // number
+                    make_parser_substring("true"), // boolean
+                    make_parser_substring("false"), // boolean
+                    make_parser_substring("null"), // null
+                    // TODO parser for array and other object
                 ]
             );
         let key_value_parser = make_parser_sequence(

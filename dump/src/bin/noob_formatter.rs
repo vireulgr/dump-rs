@@ -11,10 +11,10 @@ fn parse_args<'a, T>(args: &mut T) -> Result<Config, &'static str>
 where T: Iterator<Item = String>
 {
     args.next(); // skip binary path
-    let Some(file_name) = args.next() 
-    else {
+    let Some(file_name) = args.next() else {
         return Err("No file name in params!")
     };
+
     Ok(Config { file_name })
 }
 
@@ -29,17 +29,23 @@ fn run(some: Config) -> Result<(), &'static str> {
 
     //println!("{}", &text);
     let result = my_replace(&text);
-
-    let mut replaced_file = match fs::File::create(format!("{}_replaced", &some.file_name)) {
-        Ok(file) => file,
-        _ => {
-            return Err("Cannot create file for writing");
-        }
+    let Ok(mut replaced_file) = fs::File::create(format!("{}_replaced", &some.file_name)) else {
+        return Err("Cannot create file for writing");
     };
 
-    if let Err(_) = replaced_file.write_all(result.as_bytes()) {
-        return Err("Should write to replaced file without errors")
-    }
+    //let mut replaced_file = match fs::File::create(format!("{}_replaced", &some.file_name)) {
+    //    Ok(file) => file,
+    //    _ => {
+    //        return Err("Cannot create file for writing");
+    //    }
+    //};
+
+    let Ok(_) = replaced_file.write_all(result.as_bytes()) else {
+        return Err("Should write to replaced file without errors");
+    };
+    //if let Err(_) = replaced_file.write_all(result.as_bytes()) {
+    //    return Err("Should write to replaced file without errors")
+    //}
 
     Ok(())
 }
